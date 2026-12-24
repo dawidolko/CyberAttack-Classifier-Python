@@ -4,11 +4,11 @@
 
 # Cyber Security Attacks Classifier
 
-> 🚀 **End-to-end multiclass classification of network attacks** - a complete, reproducible ML pipeline from Kaggle download to interactive dashboard, with an honest reading of the results
+> **End-to-end multiclass classification of network attacks** - a complete, reproducible ML pipeline from Kaggle download to interactive dashboard, with an honest reading of the results
 
 A machine learning project that classifies network security events into three attack types — **DDoS**, **Malware** and **Intrusion** — using the [Cyber Security Attacks](https://www.kaggle.com/datasets/teamincribo/cyber-security-attacks) dataset from Kaggle. The primary model is a **Random Forest**; **Gradient Boosting** and **k-NN** are trained alongside it for comparison. A **Streamlit** dashboard walks through exploratory analysis, preprocessing, model design, comparison and evaluation.
 
-The project deliberately reports what it actually found rather than what would look good. After identifiers and free-text fields are removed, the remaining tabular features carry little usable signal for `Attack Type` in this dataset — all three models land near the random baseline. The pipeline and metrics are correct; the finding is the result. See [Notes](#-notes).
+The project deliberately reports what it actually found rather than what would look good. After identifiers and free-text fields are removed, the remaining tabular features carry little usable signal for `Attack Type` in this dataset — all three models land near the random baseline. The pipeline and metrics are correct; the finding is the result. See [Notes](#notes).
 
 ![Python](https://img.shields.io/badge/Python-3.10--3.13-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-F7931E?logo=scikitlearn&logoColor=white)
@@ -17,26 +17,22 @@ The project deliberately reports what it actually found rather than what would l
 ![Kaggle](https://img.shields.io/badge/Kaggle-kagglehub-20BEFF?logo=kaggle&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
----
+## Features
 
-## 🎯 Key Features
+- **Balanced three-class target**: `Attack Type` with **DDoS**, **Malware** and **Intrusion** at roughly one third each, over **40,000** instances and **25** attributes.
+- **Automatic data acquisition**: `download_data.py` fetches the official CSV via [Kaggle Hub](https://github.com/Kaggle/kagglehub) into `data/cybersecurity_attacks.csv`, caching under `.kaggle_cache/`.
+- **Full EDA suite**: class distribution, missing-value profile, numeric and categorical distributions, a correlation heatmap and a **mutual-information** ranking against the target.
+- **Documented preprocessing**: drops non-generalizing columns (timestamps, IPs, payload, geo/proxy data), converts sparse fields to binary presence flags, label-encodes categoricals, standard-scales numerics, then makes an 80/20 stratified split.
+- **Three models compared**: Random Forest (`n_estimators=200`, `class_weight="balanced"`), Gradient Boosting (`n_estimators=100`) and k-NN (`k=7`), each with 5-fold cross-validation.
+- **Complete evaluation**: accuracy, macro F1, precision, recall, one-vs-rest ROC AUC, confusion matrices (counts and normalized), ROC curves and Random Forest feature importances.
+- **Eight-tab Streamlit dashboard**: every stage of the study explorable, including an interactive feature explorer.
+- **One-command reproduction**: `./start.sh` (or `start.bat`) resolves Python, builds the venv, downloads data, runs the pipeline and opens the dashboard.
 
-- 🎯 **Balanced three-class target** — `Attack Type` with **DDoS**, **Malware** and **Intrusion** at roughly one third each, over **40,000** instances and **25** attributes.
-- 📥 **Automatic data acquisition** — `download_data.py` fetches the official CSV via [Kaggle Hub](https://github.com/Kaggle/kagglehub) into `data/cybersecurity_attacks.csv`, caching under `.kaggle_cache/`.
-- 🔬 **Full EDA suite** — class distribution, missing-value profile, numeric and categorical distributions, a correlation heatmap and a **mutual-information** ranking against the target.
-- ⚙️ **Documented preprocessing** — drops non-generalizing columns (timestamps, IPs, payload, geo/proxy data), converts sparse fields to binary presence flags, label-encodes categoricals, standard-scales numerics, then makes an 80/20 stratified split.
-- 🌲 **Three models compared** — Random Forest (`n_estimators=200`, `class_weight="balanced"`), Gradient Boosting (`n_estimators=100`) and k-NN (`k=7`), each with 5-fold cross-validation.
-- 📈 **Complete evaluation** — accuracy, macro F1, precision, recall, one-vs-rest ROC AUC, confusion matrices (counts and normalized), ROC curves and Random Forest feature importances.
-- 🖥️ **Eight-tab Streamlit dashboard** — every stage of the study explorable, including an interactive feature explorer.
-- ♻️ **One-command reproduction** — `./start.sh` (or `start.bat`) resolves Python, builds the venv, downloads data, runs the pipeline and opens the dashboard.
-
----
-
-## 📊 Results & Visualizations
+## Results & Visualizations
 
 ![Streamlit dashboard preview showing the Cyber Security Attacks classifier interface with exploratory analysis and model results](img/cyberattack-preview.png)
 
-Running `python pipeline.py` regenerates every figure and metric into `results/` (git-ignored, see [Notes](#-notes)):
+Running `python pipeline.py` regenerates every figure and metric into `results/` (git-ignored, see [Notes](#notes)):
 
 | Artifact | Content |
 |---|---|
@@ -53,11 +49,9 @@ Running `python pipeline.py` regenerates every figure and metric into `results/`
 
 Machine-readable counterparts are written beside them: `metrics.json`, `model_comparison.json`, `cv_scores.json`, `eda_summary.json`, `preprocessing_info.json`, `roc_data.json`, `feature_importance.json` and `confusion_matrix.npy`.
 
-> Concrete numbers are intentionally not quoted in this README — read them from your own `results/metrics.json` after running the pipeline, and see [Notes](#-notes) for how to interpret them.
+> Concrete numbers are intentionally not quoted in this README — read them from your own `results/metrics.json` after running the pipeline, and see [Notes](#notes) for how to interpret them.
 
----
-
-## 🏗️ Pipeline
+## Pipeline
 
 ![Pipeline diagram: Kaggle download, exploratory analysis, preprocessing, an 80/20 stratified split, training of Random Forest with Gradient Boosting and k-NN comparison models, evaluation, and artifact export to the Streamlit dashboard](docs/diagrams/pipeline.svg)
 
@@ -76,9 +70,7 @@ download_data.py  →  pipeline.py  →  app.py
 4. **Train** — Random Forest (primary) with 5-fold `cross_val_score`, plus Gradient Boosting and k-NN under the same protocol.
 5. **Evaluate** — detailed Random Forest metrics, classification report, confusion matrices, OvR ROC curves and feature importances.
 
----
-
-## 🧩 Modules
+## Modules
 
 | Path | Purpose |
 |------|---------|
@@ -104,9 +96,7 @@ download_data.py  →  pipeline.py  →  app.py
 | 🔍 **Interactive Explorer** | Scatter and distribution exploration over the raw features |
 | ℹ️ **Informacje** | Supplementary notes |
 
----
-
-## 🛠️ Technology Stack
+## Technology Stack
 
 ### Machine Learning
 - **scikit-learn** (`>=1.3`) — `RandomForestClassifier`, `GradientBoostingClassifier`, `KNeighborsClassifier`, `LabelEncoder`, `StandardScaler`, `train_test_split`, `cross_val_score`, `mutual_info_classif`, the full metrics suite
@@ -123,13 +113,11 @@ download_data.py  →  pipeline.py  →  app.py
 - **Plotly** (`>=5.18`) — interactive dashboard charts
 - **Streamlit** (`>=1.30`) — the eight-tab dashboard
 
----
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
-- **Docker** — for the containerised path below (recommended)
+- **Docker**: for the containerised path below (recommended)
 
 - **Python 3.10–3.13** (tested with 3.12; 3.14+ is not supported yet for this stack).
 - Internet access on **first run** to download the dataset (~5 MB) unless `data/cybersecurity_attacks.csv` is already present.
@@ -206,9 +194,7 @@ python pipeline.py
 streamlit run app.py
 ```
 
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 CyberAttack-Classifier-Python/
@@ -231,9 +217,7 @@ CyberAttack-Classifier-Python/
 └── 📖 README.md
 ```
 
----
-
-## 🎓 Academic report (Polish course outline)
+## Academic report (Polish course outline)
 
 For the *Sztuczna inteligencja* report, map sections as follows:
 
@@ -248,25 +232,18 @@ For the *Sztuczna inteligencja* report, map sections as follows:
 9. **Results** — Accuracy, macro F1, precision, recall, ROC AUC, confusion matrix, per-class metrics (`metrics.json` / dashboard).
 10. **Conclusions** — Strengths of RF on this task, role of important features, limitations (e.g. label encoding of IPs removed; text fields dropped).
 
----
-
-## 📌 Notes
+## Notes
 
 - **Empirical performance:** On this Kaggle release, **test accuracy is often near the random baseline (≈1/3)** for balanced three-class prediction, and **ROC AUC is near 0.5**, with all three models behaving similarly. That is a valid **finding** for your report: after removing identifiers and free text, the remaining tabular features may carry **little usable signal** for `Attack Type` in this synthetic split. The pipeline and metrics are still correct; interpret results honestly in section *Wnioski* / *Conclusions*.
 - **Git:** `venv/`, `.kaggle_cache/`, `data/cybersecurity_attacks.csv`, and generated `results/` / `models/` artifacts are listed in `.gitignore`. Clone the repo and run `./start.sh` to regenerate everything.
 - **Kaggle authentication:** Public dataset download via `kagglehub` typically works without extra setup; if you hit auth errors, follow [Kaggle API credentials](https://www.kaggle.com/docs/api) and set `KAGGLE_USERNAME` / `KAGGLE_KEY` or place `kaggle.json` in `~/.kaggle/`.
 
----
-
-## 📄 License
+## License
 
 Dataset usage is subject to the [Kaggle dataset license](https://www.kaggle.com/datasets/teamincribo/cyber-security-attacks). This repository code is provided for educational use — see the [LICENSE](LICENSE) file.
 
----
+## Author
 
-## 👨‍💻 Author
+**Dawid Olko**, Fullstack / AI Developer
 
-Created by **[Dawid Olko](https://github.com/dawidolko)**
-
-- **Website** — [dawidolko.pl](https://dawidolko.pl/)
-- **LinkedIn** — [@dawidolko](https://www.linkedin.com/in/dawidolko/)
+[Website](https://dawidolko.pl) · [Portfolio](https://olkodawid.dawidolko.pl) · [CV](https://cv.dawidolko.pl) · [LinkedIn](https://www.linkedin.com/in/dawidolko/) · [GitHub](https://github.com/dawidolko)
