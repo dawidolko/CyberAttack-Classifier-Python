@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://github.com/dawidolko/CyberAttack-Classifier-Python"><img src="docs/readme/banner.webp" alt="Cyber Attack Classifier banner: feature importances of the Random Forest model" width="100%"></a>
+</p>
+
 # Cyber Security Attacks Classifier
 
 > 🚀 **End-to-end multiclass classification of network attacks** - a complete, reproducible ML pipeline from Kaggle download to interactive dashboard, with an honest reading of the results
