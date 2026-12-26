@@ -4,6 +4,8 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 
 ## Unreleased
 
+- The README shows the logo of the project at the top.
+
 ## 1.1 (2026-12-07)
 
 The attack classifier gets a Docker setup and a README with a pipeline diagram and dashboard preview.
