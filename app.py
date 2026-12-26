@@ -16,9 +16,6 @@ from plotly.subplots import make_subplots
 
 from download_data import ensure_dataset
 
-# ---------------------------------------------------------------------------
-# Page Config
-# ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="Cyber Attack Classifier",
     page_icon="🛡️",
@@ -32,9 +29,6 @@ RESULTS_DIR = os.path.join(BASE_DIR, "results")
 LOGO_PATH = os.path.join(BASE_DIR, "img", "logo.svg")
 
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
 @st.cache_data
 def load_csv():
     ensure_dataset(DATA_PATH)
@@ -58,9 +52,6 @@ def check_results():
     return os.path.exists(os.path.join(RESULTS_DIR, "metrics.json"))
 
 
-# ---------------------------------------------------------------------------
-# Sidebar
-# ---------------------------------------------------------------------------
 if os.path.isfile(LOGO_PATH):
     st.sidebar.image(LOGO_PATH, width=96)
 st.sidebar.title("🛡️ Cyber Attack Classifier")
@@ -96,9 +87,6 @@ st.sidebar.markdown(
     "**Classes:** DDoS, Malware, Intrusion"
 )
 
-# ===================================================================
-# TAB 1: Project Overview
-# ===================================================================
 if selected_tab == tab_names[0]:
     st.title("🛡️ Cyber Security Attacks Classifier")
     st.markdown("### Multiclass Classification with Random Forest")
@@ -173,9 +161,6 @@ if selected_tab == tab_names[0]:
         """
     )
 
-# ===================================================================
-# TAB 2: EDA
-# ===================================================================
 elif selected_tab == tab_names[1]:
     st.title("📊 Exploratory Data Analysis")
     st.markdown("---")
@@ -183,7 +168,6 @@ elif selected_tab == tab_names[1]:
     df = load_csv()
     eda_summary = load_json("eda_summary.json")
 
-    # Dataset shape
     st.markdown("### Dataset Overview")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Rows", f"{df.shape[0]:,}")
@@ -192,11 +176,9 @@ elif selected_tab == tab_names[1]:
     c3.metric("Missing Values", f"{missing_total:,}")
     c4.metric("Missing %", f"{missing_total / (df.shape[0] * df.shape[1]) * 100:.1f}%")
 
-    # Sample data
     st.markdown("### Sample Data (first 10 rows)")
     st.dataframe(df.head(10), width="stretch")
 
-    # Class distribution
     st.markdown("### Target Variable: Attack Type")
     col1, col2 = st.columns([2, 1])
     with col1:
@@ -221,7 +203,6 @@ elif selected_tab == tab_names[1]:
         )
         st.plotly_chart(fig, width="stretch")
 
-    # Missing values
     st.markdown("### Missing Values Analysis")
     missing = df.isnull().sum()
     missing = missing[missing > 0].sort_values(ascending=False)
@@ -239,7 +220,6 @@ elif selected_tab == tab_names[1]:
     else:
         st.success("No missing values found!")
 
-    # Numeric distributions
     st.markdown("### Numeric Feature Distributions")
     num_cols = ["Source Port", "Destination Port", "Packet Length", "Anomaly Scores"]
     num_tab1, num_tab2 = st.tabs(["Histograms", "Box Plots"])
@@ -264,7 +244,6 @@ elif selected_tab == tab_names[1]:
         fig.update_layout(height=400, showlegend=False, title_text="Numeric Feature Box Plots")
         st.plotly_chart(fig, width="stretch")
 
-    # Categorical distributions
     st.markdown("### Categorical Feature Distributions")
     cat_cols = ["Protocol", "Packet Type", "Traffic Type", "Severity Level",
                 "Action Taken", "Network Segment", "Log Source", "Attack Signature"]
@@ -280,7 +259,6 @@ elif selected_tab == tab_names[1]:
     fig.update_layout(height=600, showlegend=False, title_text="Categorical Feature Distributions")
     st.plotly_chart(fig, width="stretch")
 
-    # Correlation heatmap
     st.markdown("### Correlation Heatmap (Numeric Features)")
     corr = df[num_cols].corr()
     fig = px.imshow(
@@ -290,9 +268,6 @@ elif selected_tab == tab_names[1]:
     fig.update_layout(height=500)
     st.plotly_chart(fig, width="stretch")
 
-# ===================================================================
-# TAB 3: Preprocessing
-# ===================================================================
 elif selected_tab == tab_names[2]:
     st.title("⚙️ Data Preprocessing")
     st.markdown("---")
@@ -352,9 +327,6 @@ elif selected_tab == tab_names[2]:
         })
         st.dataframe(feat_df, width="stretch", hide_index=True)
 
-# ===================================================================
-# TAB 4: Model & Training
-# ===================================================================
 elif selected_tab == tab_names[3]:
     st.title("🌲 Model Design & Training")
     st.markdown("---")
@@ -443,9 +415,6 @@ elif selected_tab == tab_names[3]:
         """
     )
 
-# ===================================================================
-# TAB 5: Model Comparison (RF vs GB vs k-NN)
-# ===================================================================
 elif selected_tab == tab_names[4]:
     st.title("⚖️ Model Comparison")
     st.markdown("---")
@@ -511,9 +480,6 @@ elif selected_tab == tab_names[4]:
         st.markdown("### Static comparison chart (from pipeline)")
         st.image(img, width="stretch")
 
-# ===================================================================
-# TAB 6: Results & Evaluation
-# ===================================================================
 elif selected_tab == tab_names[5]:
     st.title("📈 Results & Evaluation")
     st.markdown("---")
@@ -526,7 +492,6 @@ elif selected_tab == tab_names[5]:
         st.warning("⚠️ No results found. Run `python pipeline.py` first.")
         st.stop()
 
-    # Key metrics
     st.markdown("### Key Metrics")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Accuracy", f"{metrics['accuracy']:.4f}")
@@ -536,7 +501,6 @@ elif selected_tab == tab_names[5]:
 
     st.metric("ROC AUC (OvR, macro)", f"{metrics['roc_auc_ovr_macro']:.4f}")
 
-    # Classification report
     st.markdown("### Classification Report")
     report = metrics["classification_report"]
     report_df = pd.DataFrame({
@@ -546,7 +510,6 @@ elif selected_tab == tab_names[5]:
     report_df.index.name = "Class"
     st.dataframe(report_df.style.format("{:.4f}"), width="stretch")
 
-    # Averages
     avg_df = pd.DataFrame({
         k: v for k, v in report.items()
         if k in ["macro avg", "weighted avg"]
@@ -554,7 +517,6 @@ elif selected_tab == tab_names[5]:
     avg_df.index.name = "Average"
     st.dataframe(avg_df.style.format("{:.4f}"), width="stretch")
 
-    # Confusion matrix
     st.markdown("### Confusion Matrix")
     cm_path = os.path.join(RESULTS_DIR, "confusion_matrix.npy")
     if os.path.exists(cm_path):
@@ -586,7 +548,6 @@ elif selected_tab == tab_names[5]:
             fig.update_layout(height=450)
             st.plotly_chart(fig, width="stretch")
 
-    # ROC Curves
     st.markdown("### ROC Curves")
     if roc_data:
         fig = go.Figure()
@@ -609,7 +570,6 @@ elif selected_tab == tab_names[5]:
         )
         st.plotly_chart(fig, width="stretch")
 
-    # Feature importance
     st.markdown("### Feature Importances")
     if feat_imp:
         fig = px.bar(
@@ -623,9 +583,6 @@ elif selected_tab == tab_names[5]:
         fig.update_layout(height=500, yaxis=dict(autorange="reversed"))
         st.plotly_chart(fig, width="stretch")
 
-# ===================================================================
-# TAB 7: Interactive Explorer
-# ===================================================================
 elif selected_tab == tab_names[6]:
     st.title("🔍 Interactive Data Explorer")
     st.markdown("---")
@@ -659,7 +616,6 @@ elif selected_tab == tab_names[6]:
 
     st.markdown(f"**Showing {len(filtered):,} / {len(df):,} records**")
 
-    # Interactive scatter
     st.markdown("### Feature Scatter Plot")
     num_cols = ["Source Port", "Destination Port", "Packet Length", "Anomaly Scores"]
     sc1, sc2 = st.columns(2)
@@ -680,7 +636,6 @@ elif selected_tab == tab_names[6]:
     fig.update_layout(height=500)
     st.plotly_chart(fig, width="stretch")
 
-    # Distribution by attack type
     st.markdown("### Distribution by Attack Type")
     dist_col = st.selectbox("Select feature", num_cols + ["Protocol", "Traffic Type", "Severity Level", "Action Taken"])
     if dist_col in num_cols:
@@ -701,7 +656,6 @@ elif selected_tab == tab_names[6]:
     fig.update_layout(height=450)
     st.plotly_chart(fig, width="stretch")
 
-    # Data table
     st.markdown("### Filtered Data Table")
     display_cols = st.multiselect(
         "Columns to display",
@@ -711,9 +665,6 @@ elif selected_tab == tab_names[6]:
     )
     st.dataframe(filtered[display_cols].head(100), width="stretch", hide_index=True)
 
-# ===================================================================
-# TAB 8: Information (PL) - app guide
-# ===================================================================
 elif selected_tab == tab_names[7]:
     st.title("ℹ️ Informacje o projekcie i aplikacji")
     st.markdown(

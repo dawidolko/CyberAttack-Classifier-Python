@@ -40,9 +40,6 @@ from download_data import ensure_dataset
 
 warnings.filterwarnings("ignore")
 
-# ---------------------------------------------------------------------------
-# Paths
-# ---------------------------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "data", "cybersecurity_attacks.csv")
 RESULTS_DIR = os.path.join(BASE_DIR, "results")
@@ -62,9 +59,6 @@ def progress(step: int, total: int, msg: str):
         print()
 
 
-# ---------------------------------------------------------------------------
-# 1. Load Data
-# ---------------------------------------------------------------------------
 def load_data() -> pd.DataFrame:
     print("\n>> Loading dataset...")
     ensure_dataset(DATA_PATH)
@@ -73,14 +67,10 @@ def load_data() -> pd.DataFrame:
     return df
 
 
-# ---------------------------------------------------------------------------
-# 2. EDA & Save Plots
-# ---------------------------------------------------------------------------
 def run_eda(df: pd.DataFrame):
     print("\n>> Running Exploratory Data Analysis...")
     total_steps = 6
 
-    # --- class distribution ---
     progress(1, total_steps, "Class distribution plot")
     fig, ax = plt.subplots(figsize=(8, 5))
     counts = df["Attack Type"].value_counts()
@@ -95,7 +85,6 @@ def run_eda(df: pd.DataFrame):
     fig.savefig(os.path.join(RESULTS_DIR, "class_distribution.png"), dpi=150)
     plt.close(fig)
 
-    # --- missing values ---
     progress(2, total_steps, "Missing values plot")
     missing = df.isnull().sum()
     missing = missing[missing > 0].sort_values(ascending=False)
@@ -109,7 +98,6 @@ def run_eda(df: pd.DataFrame):
     fig.savefig(os.path.join(RESULTS_DIR, "missing_values.png"), dpi=150)
     plt.close(fig)
 
-    # --- numeric distributions ---
     progress(3, total_steps, "Numeric feature distributions")
     num_cols = ["Source Port", "Destination Port", "Packet Length", "Anomaly Scores"]
     fig, axes = plt.subplots(2, 2, figsize=(12, 8))
@@ -122,7 +110,6 @@ def run_eda(df: pd.DataFrame):
     fig.savefig(os.path.join(RESULTS_DIR, "numeric_distributions.png"), dpi=150)
     plt.close(fig)
 
-    # --- categorical distributions ---
     progress(4, total_steps, "Categorical feature distributions")
     cat_cols = [
         "Protocol", "Packet Type", "Traffic Type", "Severity Level",
@@ -138,7 +125,6 @@ def run_eda(df: pd.DataFrame):
     fig.savefig(os.path.join(RESULTS_DIR, "categorical_distributions.png"), dpi=150)
     plt.close(fig)
 
-    # --- correlation heatmap (numeric) ---
     progress(5, total_steps, "Correlation heatmap")
     num_df = df[num_cols].copy()
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -149,7 +135,6 @@ def run_eda(df: pd.DataFrame):
     fig.savefig(os.path.join(RESULTS_DIR, "correlation_heatmap.png"), dpi=150)
     plt.close(fig)
 
-    # --- Mutual Information analysis ---
     progress(6, total_steps, "Mutual Information analysis")
     target_le = LabelEncoder()
     y_temp = target_le.fit_transform(df["Attack Type"])
@@ -173,7 +158,6 @@ def run_eda(df: pd.DataFrame):
                                  discrete_features=True, random_state=42)[0]
         mi_results[col] = float(mi)
 
-    # MI bar chart
     mi_series = pd.Series(mi_results).sort_values(ascending=True)
     fig, ax = plt.subplots(figsize=(10, 6))
     mi_series.plot.barh(ax=ax, color="#e74c3c", edgecolor="black")
@@ -185,7 +169,6 @@ def run_eda(df: pd.DataFrame):
     fig.savefig(os.path.join(RESULTS_DIR, "mutual_information.png"), dpi=150)
     plt.close(fig)
 
-    # Save EDA summary JSON
     eda_summary = {
         "total_rows": int(df.shape[0]),
         "total_columns": int(df.shape[1]),
@@ -198,14 +181,10 @@ def run_eda(df: pd.DataFrame):
         json.dump(eda_summary, f, indent=2, default=str)
 
 
-# ---------------------------------------------------------------------------
-# 3. Preprocessing
-# ---------------------------------------------------------------------------
 def preprocess(df: pd.DataFrame):
     print("\n>> Preprocessing data...")
     total_steps = 6
 
-    # --- Drop columns not useful for classification ---
     progress(1, total_steps, "Dropping non-predictive columns")
     drop_cols = [
         "Timestamp",
@@ -221,18 +200,15 @@ def preprocess(df: pd.DataFrame):
     ]
     df = df.drop(columns=drop_cols, errors="ignore")
 
-    # --- Handle missing values ---
     progress(2, total_steps, "Handling missing values")
     df["Malware Indicators"] = df["Malware Indicators"].notna().astype(int)
     df["Alerts/Warnings"] = df["Alerts/Warnings"].notna().astype(int)
 
-    # --- Encode target ---
     progress(3, total_steps, "Encoding target variable")
     target_le = LabelEncoder()
     y = target_le.fit_transform(df["Attack Type"])
     df = df.drop(columns=["Attack Type"])
 
-    # --- Encode categorical features ---
     progress(4, total_steps, "Encoding categorical features")
     cat_cols = df.select_dtypes(include=["object"]).columns.tolist()
     label_encoders = {}
@@ -241,19 +217,16 @@ def preprocess(df: pd.DataFrame):
         df[col] = le.fit_transform(df[col].astype(str))
         label_encoders[col] = le
 
-    # --- Scale numeric features ---
     progress(5, total_steps, "Scaling numeric features")
     num_cols = ["Source Port", "Destination Port", "Packet Length", "Anomaly Scores"]
     scaler = StandardScaler()
     df[num_cols] = scaler.fit_transform(df[num_cols])
 
-    # --- Train/test split ---
     progress(6, total_steps, "Splitting train/test (80/20)")
     X_train, X_test, y_train, y_test = train_test_split(
         df, y, test_size=0.2, random_state=42, stratify=y,
     )
 
-    # Save preprocessing info
     preprocess_info = {
         "dropped_columns": drop_cols,
         "encoded_categorical": cat_cols,
@@ -271,16 +244,12 @@ def preprocess(df: pd.DataFrame):
     return X_train, X_test, y_train, y_test, target_le, scaler, label_encoders
 
 
-# ---------------------------------------------------------------------------
-# 4. Train Models
-# ---------------------------------------------------------------------------
 def train_models(X_train, X_test, y_train, y_test, target_le):
     print("\n>> Training models...")
 
     class_names = target_le.classes_.tolist()
     all_model_results = {}
 
-    # ===== Random Forest (primary) =====
     print("\n   --- Random Forest ---")
     total_steps = 3
     progress(1, total_steps, "Fitting Random Forest (n_estimators=200)")
@@ -311,7 +280,6 @@ def train_models(X_train, X_test, y_train, y_test, target_le):
 
     print(f"   CV Accuracy: {cv_scores.mean():.4f} (+/- {cv_scores.std():.4f})")
 
-    # ===== Gradient Boosting =====
     print("\n   --- Gradient Boosting ---")
     progress(1, 2, "Fitting Gradient Boosting (n_estimators=100)")
     gb = GradientBoostingClassifier(
@@ -322,7 +290,6 @@ def train_models(X_train, X_test, y_train, y_test, target_le):
     gb_cv = cross_val_score(gb, X_train, y_train, cv=5, scoring="accuracy", n_jobs=-1)
     print(f"   CV Accuracy: {gb_cv.mean():.4f} (+/- {gb_cv.std():.4f})")
 
-    # ===== k-NN =====
     print("\n   --- k-Nearest Neighbors ---")
     progress(1, 2, "Fitting k-NN (k=7)")
     knn = KNeighborsClassifier(n_neighbors=7, n_jobs=-1)
@@ -331,7 +298,6 @@ def train_models(X_train, X_test, y_train, y_test, target_le):
     knn_cv = cross_val_score(knn, X_train, y_train, cv=5, scoring="accuracy", n_jobs=-1)
     print(f"   CV Accuracy: {knn_cv.mean():.4f} (+/- {knn_cv.std():.4f})")
 
-    # Evaluate all on test set
     models = {"Random Forest": rf, "Gradient Boosting": gb, "k-NN": knn}
     cv_results = {"Random Forest": cv_info, "Gradient Boosting": {
         "cv_scores": gb_cv.tolist(), "cv_mean": float(gb_cv.mean()), "cv_std": float(gb_cv.std()),
@@ -361,7 +327,6 @@ def train_models(X_train, X_test, y_train, y_test, target_le):
     with open(os.path.join(RESULTS_DIR, "model_comparison.json"), "w") as f:
         json.dump(all_model_results, f, indent=2)
 
-    # --- Model comparison bar chart ---
     fig, ax = plt.subplots(figsize=(12, 6))
     model_names = list(all_model_results.keys())
     metric_names = ["accuracy", "f1_macro", "precision_macro", "recall_macro", "roc_auc_ovr_macro"]
@@ -390,9 +355,6 @@ def train_models(X_train, X_test, y_train, y_test, target_le):
     return rf, all_model_results
 
 
-# ---------------------------------------------------------------------------
-# 5. Evaluate (detailed — Random Forest)
-# ---------------------------------------------------------------------------
 def evaluate(rf, X_test, y_test, target_le):
     print("\n>> Detailed evaluation (Random Forest)...")
     total_steps = 4
@@ -402,7 +364,6 @@ def evaluate(rf, X_test, y_test, target_le):
     y_pred = rf.predict(X_test)
     y_proba = rf.predict_proba(X_test)
 
-    # Metrics
     progress(1, total_steps, "Computing metrics")
     acc = accuracy_score(y_test, y_pred)
     f1_macro = f1_score(y_test, y_pred, average="macro")
@@ -432,7 +393,6 @@ def evaluate(rf, X_test, y_test, target_le):
     print(f"   ROC AUC:    {roc_auc_ovr:.4f}")
     print(f"\n{report_text}")
 
-    # --- Confusion Matrix ---
     progress(2, total_steps, "Plotting confusion matrix")
     cm = confusion_matrix(y_test, y_pred)
     fig, axes = plt.subplots(1, 2, figsize=(16, 6))
@@ -455,7 +415,6 @@ def evaluate(rf, X_test, y_test, target_le):
     plt.close(fig)
     np.save(os.path.join(RESULTS_DIR, "confusion_matrix.npy"), cm)
 
-    # --- ROC Curves ---
     progress(3, total_steps, "Plotting ROC curves")
     fig, ax = plt.subplots(figsize=(8, 6))
     colors_roc = ["#e74c3c", "#3498db", "#2ecc71"]
@@ -481,7 +440,6 @@ def evaluate(rf, X_test, y_test, target_le):
     with open(os.path.join(RESULTS_DIR, "roc_data.json"), "w") as f:
         json.dump(roc_data, f, indent=2)
 
-    # --- Feature Importance ---
     progress(4, total_steps, "Computing feature importances")
     feat_imp = pd.Series(rf.feature_importances_, index=X_test.columns).sort_values(ascending=True)
     fig, ax = plt.subplots(figsize=(10, 7))
@@ -499,9 +457,6 @@ def evaluate(rf, X_test, y_test, target_le):
     return metrics
 
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
 def main():
     print("=" * 60)
     print("  Cyber Security Attacks Classifier")
@@ -514,7 +469,6 @@ def main():
     rf, comparison = train_models(X_train, X_test, y_train, y_test, target_le)
     metrics = evaluate(rf, X_test, y_test, target_le)
 
-    # Save all artifacts info
     artifacts = {
         "model_path": os.path.join(MODEL_DIR, "random_forest.joblib"),
         "results_dir": RESULTS_DIR,
