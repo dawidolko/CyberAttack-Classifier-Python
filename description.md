@@ -200,7 +200,7 @@ Po uruchomieniu pipeline'u:
 | `*.png` | 10 wykresów (rozkład klas, braki, dystrybucje, korelacje, MI, porównanie modeli, macierz pomyłek, ROC, ważność cech) |
 | `artifacts.json` | Spis wszystkich wygenerowanych plików |
 
-Wytrenowany las losowy zapisuje się jako [models/random_forest.joblib](models/) i może zostać wczytany w przyszłości przez `joblib.load(...)`.
+Wytrenowany las losowy zapisuje się jako `models/random_forest.joblib` i może zostać wczytany w przyszłości przez `joblib.load(...)`.
 
 ---
 
